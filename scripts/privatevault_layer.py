@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-import hashlib, json, time, secrets
+import hashlib
+import uuid, json, time, secrets
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -73,9 +74,23 @@ class VaultEncryption:
         return dec
 
 class WORMAuditLog:
+    @staticmethod
+    def _canonical_json(obj) -> str:
+        import json
+        return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    @classmethod
+    def _hash_event(cls, event: dict) -> str:
+        import hashlib
+        event_copy = dict(event)
+        event_copy.pop("hash", None)
+        payload = cls._canonical_json(event_copy)
+        return hashlib.sha256(payload.encode()).hexdigest()
+
     def __init__(self, vault_id: str, log_dir: str = "vault_audit/"):
         self.vault_id = vault_id
         self.log_dir = Path(log_dir) / vault_id
+        self.chain_id = str(uuid.uuid4())
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.current_log_file = self.log_dir / f"audit_{datetime.utcnow().strftime('%Y%m%d')}.jsonl"
         self.merkle_tree = []
@@ -87,24 +102,21 @@ class WORMAuditLog:
         # Add timestamp and sequence
         event["timestamp"] = datetime.utcnow().isoformat() + "Z"
         event["vault_id"] = self.vault_id
+        event["chain_id"] = self.chain_id
         event["sequence"] = len(self.merkle_tree)
 
         # Add previous hash for chain integrity
         event["prev_hash"] = self.merkle_tree[-1] if self.merkle_tree else "0" * 64
 
-        # Calculate hash over event EXCLUDING hash itself (canonical json)
-        payload = dict(event)
-        payload.pop("hash", None)
-        payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        event_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
-        event["hash"] = event_hash
+        # Calculate hash over event EXCLUDING hash itself (canonical)
+        event["hash"] = self._hash_event(event)
 
         # Append to log file
         with open(self.current_log_file, "a", encoding="utf-8") as f:
             f.write(json.dumps(event, separators=(",", ":")) + "\n")
 
-        self.merkle_tree.append(event_hash)
-        return event_hash
+        self.merkle_tree.append(event["hash"])
+        return event["hash"]
 
     def verify_integrity(self) -> bool:
         """Verify audit log hasn\x27t been tampered with"""
@@ -234,19 +246,36 @@ class VaultManager:
         self.audit.append({"event":"market_result_stored","market_id": market_id})
         return market_id
 
-def demo_privatevault():
+
+def demo_privatevault(vault_id: str = "client_demo", compliance: str = "RBI"):
     print("🔒 PrivateVault Demo")
-    vault = VaultManager("client_demo", encryption_enabled=True, compliance_mode="RBI")
+    vault = VaultManager(vault_id=vault_id, encryption_enabled=True, compliance_mode=compliance)
+
     sample = {
-        "persona_id":"IN-PER-000001",
-        "identity":{"name":{"full_name":"Rahul Sharma","nickname":"Rahul"},"demographics":{"age":32,"gender":"male"},"geo":{"city":"Mumbai","city_tier":"tier_1"},"income":{"monthly_household_income_inr":120000}},
-        "behavior":{"payments":{"preferred_payment_modes":["upi","card"],"cod_preference":15}},
-        "voice":{"sample_phrases":["Bro this looks good","Legit deal"]}
+        "persona_id": "IN-PER-000001",
+        "identity": {
+            "name": {"full_name": "Rahul Sharma", "nickname": "Rahul"},
+            "demographics": {"age": 32, "gender": "male"},
+            "geo": {"city": "Mumbai", "city_tier": "tier_1"},
+            "income": {"monthly_household_income_inr": 120000}
+        },
+        "behavior": {"payments": {"preferred_payment_modes": ["upi", "card"], "cod_preference": 15}},
+        "voice": {"sample_phrases": ["Bro this looks good", "Legit deal"]}
     }
+
     vault.store_persona(sample, "IN-PER-000001")
     got = vault.retrieve_persona("IN-PER-000001")
+
     print("Integrity:", "VERIFIED" if vault.audit.verify_integrity() else "FAILED")
     print("Name:", got["identity"]["name"]["full_name"])
 
+
 if __name__ == "__main__":
-    demo_privatevault()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="PrivateVault Demo CLI")
+    parser.add_argument("--vault-id", type=str, default="client_demo")
+    parser.add_argument("--compliance", type=str, default="RBI")
+    args = parser.parse_args()
+
+    demo_privatevault(vault_id=args.vault_id, compliance=args.compliance)

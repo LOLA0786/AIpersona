@@ -81,24 +81,65 @@ class WORMAuditLog:
         self.merkle_tree = []
 
     def append(self, event: Dict) -> str:
-        event["timestamp"] = datetime.utcnow().isoformat()+"Z"
+        """Append event to WORM log and return hash"""
+        event = dict(event)  # copy caller input
+
+        # Add timestamp and sequence
+        event["timestamp"] = datetime.utcnow().isoformat() + "Z"
         event["vault_id"] = self.vault_id
         event["sequence"] = len(self.merkle_tree)
 
-        event_json = json.dumps(event, sort_keys=True)
-        event_hash = hashlib.sha256(event_json.encode()).hexdigest()
-        event["hash"] = event_hash
-        event["prev_hash"] = self.merkle_tree[-1] if self.merkle_tree else "0"*64
+        # Add previous hash for chain integrity
+        event["prev_hash"] = self.merkle_tree[-1] if self.merkle_tree else "0" * 64
 
-        with open(self.current_log_file, "a") as f:
-            f.write(json.dumps(event) + "\n")
+        # Calculate hash over event EXCLUDING hash itself (canonical json)
+        payload = dict(event)
+        payload.pop("hash", None)
+        payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        event_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+        event["hash"] = event_hash
+
+        # Append to log file
+        with open(self.current_log_file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(event, separators=(",", ":")) + "\n")
 
         self.merkle_tree.append(event_hash)
         return event_hash
 
     def verify_integrity(self) -> bool:
+        """Verify audit log hasn\x27t been tampered with"""
         if not self.current_log_file.exists():
             return True
+
+        events = []
+        with open(self.current_log_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                events.append(json.loads(line))
+
+        for i, ev in enumerate(events):
+            stored_hash = ev.get("hash")
+            if not stored_hash:
+                return False
+
+            payload = dict(ev)
+            payload.pop("hash", None)
+            payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+            calc_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+
+            if stored_hash != calc_hash:
+                return False
+
+            if i == 0:
+                if ev.get("prev_hash") != "0" * 64:
+                    return False
+            else:
+                if ev.get("prev_hash") != events[i-1].get("hash"):
+                    return False
+
+        return True
         events = []
         with open(self.current_log_file, "r") as f:
             for line in f:

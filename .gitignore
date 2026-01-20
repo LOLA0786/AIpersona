@@ -1,0 +1,22 @@
+
+# ---- AIpersona generated outputs (DO NOT COMMIT) ----
+results/
+vaults/
+vault_audit/
+*.jsonl
+*.log
+
+# ---- Python cache files ----
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# ---- Vaults policy ----
+# Ignore all runtime vaults
+vaults/
+
+# BUT allow safe, non-PII ground truth cases for backtesting
+!vaults/ground_truth/
+!vaults/ground_truth/**

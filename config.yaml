@@ -1,0 +1,156 @@
+# AIpersona Configuration
+# Production-ready configuration management
+
+# Application Settings
+app:
+  name: "AIpersona"
+  version: "1.0.0"
+  environment: "production"  # development, staging, production
+  debug: false
+
+# Data Directories
+paths:
+  personas: "data/production_personas"
+  markets: "results/markets"
+  ops_export: "data/ops_personas"
+  backups: "data/backups"
+  logs: "logs"
+  temp: "data/temp"
+
+# Persona Generation Settings
+persona_generation:
+  default_count: 100
+  seed: null  # null for random, or set specific seed for reproducibility
+  schema_version: "0.1"
+
+  # City tier distribution (must sum to 1.0)
+  tier_distribution:
+    tier_1: 0.30
+    tier_2: 0.40
+    tier_3: 0.30
+
+  # Quality thresholds
+  quality:
+    min_score: 0.75
+    max_score: 0.95
+
+  # DNA fingerprint settings
+  dna:
+    max_duplicates: 10
+    uniqueness_check: true
+
+# Market Simulation Settings
+market_simulation:
+  default_rounds: 7
+  min_rounds: 3
+  max_rounds: 15
+
+  # Bayesian settings
+  bayesian:
+    prior_std_min: 0.10
+    prior_std_max: 0.25
+    update_weight_min: 0.15
+    update_weight_max: 0.65
+    confidence_threshold_high: 0.75
+    confidence_threshold_medium: 0.50
+
+# OPS Export Settings
+ops:
+  version: "1.0"
+  validate_on_export: true
+  include_metadata: true
+
+# Security Settings (PrivateVault)
+security:
+  encryption:
+    enabled: true
+    algorithm: "AES-256"
+
+  audit:
+    enabled: true
+    hash_algorithm: "SHA-256"
+    worm_mode: true
+
+  compliance_modes:
+    - "standard"
+    - "rbi"
+    - "hipaa"
+    - "soc2"
+
+# Logging Settings
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  handlers:
+    console:
+      enabled: true
+      level: "INFO"
+
+    file:
+      enabled: true
+      level: "DEBUG"
+      filename: "logs/aipersona.log"
+      max_bytes: 10485760  # 10MB
+      backup_count: 5
+
+    error_file:
+      enabled: true
+      level: "ERROR"
+      filename: "logs/errors.log"
+      max_bytes: 10485760
+      backup_count: 10
+
+# Database Settings (for future use)
+database:
+  enabled: false
+  type: "sqlite"  # sqlite, postgresql, mysql
+  path: "data/aipersona.db"
+
+# API Settings (for future use)
+api:
+  enabled: false
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+
+  authentication:
+    enabled: false
+    type: "api_key"
+
+# Performance Settings
+performance:
+  max_concurrent_personas: 1000
+  batch_size: 100
+  enable_caching: true
+  cache_ttl: 3600  # seconds
+
+# Monitoring Settings
+monitoring:
+  enabled: true
+  metrics:
+    - "persona_generation_time"
+    - "market_simulation_time"
+    - "api_response_time"
+    - "error_rate"
+
+# Feature Flags
+features:
+  persona_v2: false
+  multimodal_personas: false
+  agentic_debate: false
+  persona_media_kit: false
+  persona_flywheel_store: false
+  real_data_feedback: false
+  crm_integration: false
+
+# Error Handling
+error_handling:
+  retry_attempts: 3
+  retry_delay: 1  # seconds
+  fail_fast: false
+  capture_stack_traces: true

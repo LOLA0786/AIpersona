@@ -1,7 +1,6 @@
 
 # ---- AIpersona generated outputs (DO NOT COMMIT) ----
 results/
-vaults/
 vault_audit/
 *.jsonl
 *.log
@@ -24,3 +23,7 @@ vaults/
 # Allow production personas dataset (56K personas from 100 cities)
 !vaults/production_56k/
 !vaults/production_56k/**
+
+# Allow UAE market personas (50K personas from 10 cities)
+!vaults/uae_50k/
+!vaults/uae_50k/**

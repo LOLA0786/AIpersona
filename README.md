@@ -5,9 +5,10 @@
 [![Status](https://img.shields.io/badge/Status-Production-success.svg)]()
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen.svg)]()
 
-> **The World's First Governed AI Persona Prediction Market for India**
+> **The World's First Governed AI Persona Prediction Market - Now Global**
 >
-> Replace 6-week research with 48-hour AI predictions. 75-85% profit margins.
+> Replace 6-week research with 48-hour AI predictions across India, UAE, and Africa.
+> 156,000+ hyper-realistic personas. 75-85% profit margins.
 
 ---
 
@@ -27,7 +28,13 @@
 
 ## 🎯 Overview
 
-AIpersona generates 500-1000 hyper-realistic Indian personas and simulates prediction markets to forecast product adoption. Built for banks, fintechs, D2C brands, and enterprises launching products in India.
+AIpersona generates 500-1000 hyper-realistic personas and simulates prediction markets to forecast product adoption. Built for banks, fintechs, D2C brands, and enterprises launching products globally.
+
+**Global Market Coverage:**
+- 🇮🇳 **India**: 56,560 personas across 101 cities (Tier 1/2/3)
+- 🇦🇪 **UAE**: 50,000 personas across 10 cities (Dubai, Abu Dhabi, Sharjah, etc.)
+- 🌍 **Africa**: 49,992 personas across 15 cities in Nigeria, Kenya, South Africa, Egypt
+- 🎯 **Total**: 156,552 personas ready for market simulations
 
 ### Business Impact
 - **Speed:** 6 weeks → 48 hours (98% faster than traditional research)
@@ -37,24 +44,26 @@ AIpersona generates 500-1000 hyper-realistic Indian personas and simulates predi
 - **Compliance:** RBI/HIPAA/SOC2 ready
 
 ### What Makes Us Different
-1. **India-First:** 28 cities (Tier 1/2/3), regional slang, authentic behavior
-2. **Enterprise-Grade Security:** Client-isolated encrypted vaults
-3. **Governance Layer:** Policy-based vote filtering, anomaly detection
-4. **Cost Optimized:** 70% LLM cost savings via smart routing
-5. **Multi-Round Consensus:** Delphi-style agentic debate
+1. **Global Coverage:** 156K+ personas across India, UAE, and Africa (126 cities)
+2. **Market-Specific Realism:** Regional behavior, languages, payment preferences, income ranges
+3. **Enterprise-Grade Security:** Client-isolated encrypted vaults
+4. **Governance Layer:** Policy-based vote filtering, anomaly detection
+5. **Cost Optimized:** 70% LLM cost savings via smart routing
+6. **Multi-Round Consensus:** Delphi-style agentic debate
 
 ---
 
 ## 🔥 Key Features (All Implemented & Production-Ready)
 
 ### Core Engine
-✅ **Persona Generator**
+✅ **Persona Generator (156K+ Global Personas)**
+- **India (56,560)**: 101 cities, ₹15K-5L+ income, regional slang (Hindi, Tamil, Telugu, Bengali)
+- **UAE (50,000)**: 10 cities, AED 3K-50K income, 90% expat mix (Indian, Pakistani, Filipino, Western)
+- **Africa (49,992)**: 15 cities across Nigeria, Kenya, South Africa, Egypt, multi-currency (NGN/KES/ZAR/EGP)
 - DNA fingerprinting: 8 behavioral dimensions (trust_bias, price_sensitivity, status_drive, etc.)
 - Big Five personality traits (openness, conscientiousness, extraversion, agreeableness, neuroticism)
-- India-specific psychology (scam awareness, family approval sensitivity, deal seeking)
-- 28 cities across Tier 1/2/3 (Mumbai, Delhi, Bangalore, Pune, Jaipur, etc.)
-- 6 income bands (₹15K-5L+ monthly)
-- Regional voice & slang (Delhi: "bhai", Mumbai: "bhidu", Chennai: "bro")
+- Market-specific traits: UAE (luxury affinity, convenience priority), Africa (mobile-first mentality, fintech interest)
+- Multi-language support: English, Arabic, Hindi, Urdu, Swahili, Yoruba, Zulu, Tagalog, and more
 
 ✅ **Market Runner**
 - Multi-round belief updates (3-7 configurable rounds)
@@ -96,6 +105,85 @@ AIpersona generates 500-1000 hyper-realistic Indian personas and simulates predi
 - **Vision Analysis:** UI friction scoring from screenshots
 - **Differential Privacy:** GDPR-compliant exports (epsilon/delta controls)
 - **Backtesting Engine:** Validate against historical launches
+
+---
+
+## 🌍 Global Market Coverage
+
+AIpersona now supports **156,552 production-ready personas** across three major markets:
+
+### 🇮🇳 India Market (56,560 personas)
+- **Cities**: 101 cities across Tier 1/2/3
+- **Top Cities**: Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad
+- **Income Range**: ₹15,000 - ₹500,000+ monthly
+- **Languages**: Hindi, English, Tamil, Telugu, Bengali, Marathi, Gujarati
+- **Characteristics**: High price sensitivity (50-95%), moderate trust (25-75%), strong family influence
+- **Use Cases**: Fintech, D2C, FMCG, EdTech, HealthTech, E-commerce
+- **Location**: `vaults/production_56k/personas/`
+
+### 🇦🇪 UAE Market (50,000 personas)
+- **Cities**: Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Al Ain, Umm Al Quwain
+- **Nationality Mix**: 10% Emirati, 90% expats (Indian, Pakistani, Filipino, Western, Arab)
+- **Income Range**: AED 3,000 - 50,000 monthly (1 AED ≈ ₹23)
+- **Languages**: Arabic, English, Hindi, Urdu, Tagalog, Bengali, Farsi
+- **Characteristics**: Higher trust (30-85%), luxury affinity (30-90%), convenience priority (65-95%)
+- **Use Cases**: Luxury brands, Real estate, Travel, Premium services, Lifestyle products
+- **Location**: `vaults/uae_50k/personas/`
+
+### 🌍 Africa Market (49,992 personas)
+- **Countries**: Nigeria (34%), South Africa (25%), Egypt (23%), Kenya (18%)
+- **Cities**: Lagos, Cairo, Nairobi, Johannesburg, Cape Town, Abuja, Alexandria, Mombasa, Durban
+- **Currencies**: NGN (Naira), KES (Shillings), ZAR (Rand), EGP (Pounds)
+- **Languages**: English, Yoruba, Igbo, Hausa, Swahili, Zulu, Xhosa, Afrikaans, Arabic
+- **Characteristics**: Mobile-first (70-98%), high price sensitivity (60-95%), fintech interest (60-95%)
+- **Payment Preferences**: Mobile money (M-Pesa, Airtel Money), cash, cards
+- **Use Cases**: Fintech, Mobile money, EdTech, AgriTech, HealthTech, Mobile data/telecom
+- **Location**: `vaults/africa_50k/personas/`
+
+### Cross-Market Comparison
+
+| Metric | India | UAE | Africa |
+|--------|-------|-----|--------|
+| Price Sensitivity | 50-95% | 20-80% | 60-95% |
+| Trust Bias | 25-75% | 30-85% | 35-75% |
+| Convenience Drive | 50-90% | 60-98% | 50-85% |
+| Mobile-First | 55-85% | 60-95% | 70-98% |
+| Fintech Interest | 50-85% | 40-85% | 60-95% |
+| Luxury Affinity | 20-70% | 30-90% | 25-75% |
+
+### Generate Personas for Specific Markets
+
+```bash
+# India market (101 cities)
+python3 generate_56k_personas.py
+
+# UAE market (10 cities)
+python3 generate_50k_uae_personas.py
+
+# Africa market (15 cities across 4 countries)
+python3 generate_50k_african_personas.py
+```
+
+### Run Cross-Market Simulations
+
+```python
+from src.simulator.market_simulator_v3_calibrated import MarketSimulatorV3
+
+# Test same product across all markets
+product = "Premium mobile banking app with $2.99/month fee"
+
+india_sim = MarketSimulatorV3("vaults/production_56k/personas")
+uae_sim = MarketSimulatorV3("vaults/uae_50k/personas")
+africa_sim = MarketSimulatorV3("vaults/africa_50k/personas")
+
+india_result = india_sim.run(product, max_personas=1000)
+uae_result = uae_sim.run(product, max_personas=1000)
+africa_result = africa_sim.run(product, max_personas=1000)
+
+print(f"India adoption: {india_result['result']['adoption_probability']:.1%}")
+print(f"UAE adoption: {uae_result['result']['adoption_probability']:.1%}")
+print(f"Africa adoption: {africa_result['result']['adoption_probability']:.1%}")
+```
 
 ---
 

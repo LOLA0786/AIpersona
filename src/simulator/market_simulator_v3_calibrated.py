@@ -22,12 +22,14 @@ class MarketSimulatorV3:
     
     def _load_personas(self) -> List[Dict[str, Any]]:
         personas = []
-        for f in self.persona_dir.glob("IN-PER-*.json"):
-            try:
-                data = json.loads(f.read_text())
-                personas.append(data)
-            except Exception:
-                continue
+        # Support all persona formats: IN-PER-*.json, AE-PER-*.json, AF-*-*.json
+        for pattern in ["IN-PER-*.json", "AE-PER-*.json", "AF-*.json"]:
+            for f in self.persona_dir.glob(pattern):
+                try:
+                    data = json.loads(f.read_text())
+                    personas.append(data)
+                except Exception:
+                    continue
         return personas
     
     def _persona_score(self, persona: Dict, product: str) -> float:

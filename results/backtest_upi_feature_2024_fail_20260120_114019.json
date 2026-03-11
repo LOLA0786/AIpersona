@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "engine": "backtesting",
+    "case_id": "upi_feature_2024_fail",
+    "mode": "delphi",
+    "generated_at": "2026-01-20T11:40:19.216757+00:00"
+  },
+  "case": {
+    "case_id": "upi_feature_2024_fail",
+    "title": "UPI credit feature launch (2024) failed adoption",
+    "industry": "fintech",
+    "country": "india",
+    "year": 2024,
+    "description": "A hypothetical/placeholder case of a UPI product feature that failed due to trust + UX + incentive mismatch.",
+    "ground_truth": {
+      "outcome": "fail",
+      "adoption_rate_pct": 3.2,
+      "notes": [
+        "Trust concerns around credit mechanics",
+        "UX friction during onboarding",
+        "Low clarity on charges",
+        "Poor WhatsApp / vernacular messaging"
+      ]
+    },
+    "eval_rule": {
+      "expected_fail_probability_min": 0.6
+    }
+  },
+  "agentic_result": {
+    "meta": {
+      "engine": "delphi",
+      "generated_at": "2026-01-20T11:40:19.216733+00:00",
+      "rounds": 3,
+      "influence_threshold": 0.15,
+      "temperature": 0.35
+    },
+    "prompt": "Backtest Case: UPI credit feature launch (2024) failed adoption\nContext: A hypothetical/placeholder case of a UPI product feature that failed due to trust + UX + incentive mismatch.\nQuestion: What is the probability this launch fails in India?\nReturn failure probability in [0..1] with rationale.\n",
+    "agents": [
+      "persona_mumbai_24yo",
+      "persona_indore_24yo",
+      "persona_delhi_parent_wealthy",
+      "persona_chennai_techie",
+      "persona_rural_smb_owner"
+    ],
+    "history": [
+      {
+        "round": 1,
+        "opinions": {
+          "persona_mumbai_24yo": {
+            "p": 0.4324512279930697,
+            "rationale": "[persona_mumbai_24yo] Opinion based on persona heuristics: value sensitivity, trust signals, WhatsApp influence, language tone."
+          },
+          "persona_indore_24yo": {
+            "p": 0.16514692543882523,
+            "rationale": "[persona_indore_24yo] Opinion based on persona heuristics: value sensitivity, trust signals, WhatsApp influence, language tone."
+          },
+          "persona_delhi_parent_wealthy": {
+            "p": 0.3353337631899237,
+            "rationale": "[persona_delhi_parent_wealthy] Opinion based on persona heuristics: value sensitivity, trust signals, WhatsApp influence, language tone."
+          },
+          "persona_chennai_techie": {
+            "p": 0.5144706907191303,
+            "rationale": "[persona_chennai_techie] Opinion based on persona heuristics: value sensitivity, trust signals, WhatsApp influence, language tone."
+          },
+          "persona_rural_smb_owner": {
+            "p": 0.4777657271623098,
+            "rationale": "[persona_rural_smb_owner] Opinion based on persona heuristics: value sensitivity, trust signals, WhatsApp influence, language tone."
+          }
+        }
+      },
+      {
+        "round": 2,
+        "opinions": {
+          "persona_mumbai_24yo": {
+            "p": 0.3388947220990841,
+            "rationale": "[persona_mumbai_24yo] Adjusted from 0.43 to 0.34 after reading 1 dissenting arguments."
+          },
+          "persona_indore_24yo": {
+            "p": 0.26134737482837433,
+            "rationale": "[persona_indore_24yo] Adjusted from 0.17 to 0.26 after reading 4 dissenting arguments."
+          },
+          "persona_delhi_parent_wealthy": {
+            "p": 0.3369000289010926,
+            "rationale": "[persona_delhi_parent_wealthy] Adjusted from 0.34 to 0.34 after reading 2 dissenting arguments."
+          },
+          "persona_chennai_techie": {
+            "p": 0.42199006947746576,
+            "rationale": "[persona_chennai_techie] Adjusted from 0.51 to 0.42 after reading 2 dissenting arguments."
+          },
+          "persona_rural_smb_owner": {
+            "p": 0.36834914655909023,
+            "rationale": "[persona_rural_smb_owner] Adjusted from 0.48 to 0.37 after reading 1 dissenting arguments."
+          }
+        }
+      },
+      {
+        "round": 3,
+        "opinions": {
+          "persona_mumbai_24yo": {
+            "p": 0.3388947220990841,
+            "rationale": "[persona_mumbai_24yo] No dissent found; kept view."
+          },
+          "persona_indore_24yo": {
+            "p": 0.31757231795555635,
+            "rationale": "[persona_indore_24yo] Adjusted from 0.26 to 0.32 after reading 1 dissenting arguments."
+          },
+          "persona_delhi_parent_wealthy": {
+            "p": 0.3369000289010926,
+            "rationale": "[persona_delhi_parent_wealthy] No dissent found; kept view."
+          },
+          "persona_chennai_techie": {
+            "p": 0.36576512635028374,
+            "rationale": "[persona_chennai_techie] Adjusted from 0.42 to 0.37 after reading 1 dissenting arguments."
+          },
+          "persona_rural_smb_owner": {
+            "p": 0.36834914655909023,
+            "rationale": "[persona_rural_smb_owner] No dissent found; kept view."
+          }
+        }
+      }
+    ],
+    "result": {
+      "consensus_probability": 0.3454962683730214,
+      "divergence": 0.050776828603533886,
+      "min_p": 0.31757231795555635,
+      "max_p": 0.36834914655909023
+    }
+  },
+  "evaluation": {
+    "truth_outcome": "fail",
+    "expected_fail_probability_min": 0.6,
+    "predicted_fail_probability": 0.3454962683730214,
+    "verdict": "fail"
+  }
+}

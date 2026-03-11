@@ -1,0 +1,29 @@
+const cacheKey = form.pan + "-" + form.mobile;
+
+const cached = localStorage.getItem(cacheKey);
+if (cached) {
+  sp(JSON.parse(cached));
+  ss("r");
+  return;
+}
+
+const res = await fetch("/api/persona", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(form)
+});
+
+const data = await res.json();
+
+const persona = {
+  ...data,
+  iN: form.name,
+  iP: form.pan
+};
+
+localStorage.setItem(cacheKey, JSON.stringify(persona));
+
+sp(persona);
+ss("r");

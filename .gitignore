@@ -1,20 +1,31 @@
+# env secrets
+.env
 
+<<<<<<< HEAD
 # ---- AIpersona generated outputs (DO NOT COMMIT) ----
 results/
 vault_audit/
 *.jsonl
+=======
+# dependencies
+node_modules/
+
+# build
+dist/
+
+# logs
+npm-debug.log*
+
+# datasets
+synthetic_population.json
+persona_scored_population.json
+
+# misc temp
+>>>>>>> 896a13be1 (cleanup: remove generated datasets)
 *.log
-
-# ---- Python cache files ----
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.pytest_cache/
-
-# ---- Vaults policy ----
-# Ignore all runtime vaults
+*.tmp
 vaults/
+<<<<<<< HEAD
 
 # BUT allow safe, non-PII ground truth cases for backtesting
 !vaults/ground_truth/
@@ -29,3 +40,9 @@ vaults/
 
 !vaults/production_africa/
 !vaults/production_africa/**
+=======
+node_modules/
+.env
+synthetic_population.json
+persona_scored_population.json
+>>>>>>> 896a13be1 (cleanup: remove generated datasets)

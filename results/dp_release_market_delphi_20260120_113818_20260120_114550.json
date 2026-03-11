@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "engine": "dp_layer",
+    "generated_at": "2026-01-20T11:45:50.301073+00:00",
+    "mechanism": "laplace",
+    "epsilon": 1.0,
+    "delta": 1e-05
+  },
+  "dp_metrics": {
+    "agent_probability": {
+      "dp_mean": 0.5734725553237227,
+      "true_mean": 0.5080899339807515,
+      "n": 5,
+      "lower": 0.0,
+      "upper": 1.0,
+      "epsilon": 1.0,
+      "delta": 1e-05,
+      "mechanism": "laplace",
+      "mechanism_meta": {
+        "b": 0.2
+      }
+    },
+    "consensus_probability": {
+      "dp_mean": 0.8350030406956072,
+      "true_mean": 0.5080899339807515,
+      "n": 1,
+      "lower": 0.0,
+      "upper": 1.0,
+      "epsilon": 1.0,
+      "delta": 1e-05,
+      "mechanism": "laplace",
+      "mechanism_meta": {
+        "b": 1.0
+      }
+    }
+  }
+}

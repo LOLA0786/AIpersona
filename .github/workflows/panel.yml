@@ -1,5 +1,8 @@
 name: Panel checks
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -29,3 +32,11 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
           curl --fail http://127.0.0.1:8000/ | grep -F 'AIpersona'
           python integrations/monid/verify.py http://127.0.0.1:8000
+      - name: Build and smoke-test the release image
+        run: |
+          docker build --tag aipersona-panel:ci .
+          container=$(docker run -d --rm -p 127.0.0.1:8088:8000 aipersona-panel:ci)
+          trap 'docker stop "$container" || true' EXIT
+          curl --fail --retry 8 --retry-connrefused --retry-delay 1 --retry-all-errors http://127.0.0.1:8088/health
+          curl --fail http://127.0.0.1:8088/ | grep -F 'AIpersona'
+          python integrations/monid/verify.py http://127.0.0.1:8088

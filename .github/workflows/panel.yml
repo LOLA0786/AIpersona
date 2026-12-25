@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: python -m pip install -r panel/test-requirements.txt
       - run: python -m pytest -q
-      - run: npm ci --no-audit --no-fund && npm run build
+      - run: npm ci --no-audit --no-fund && npm test && npm run build
       - name: Verify the API and web entry point
         run: |
           python -m panel.build
@@ -31,6 +31,8 @@ jobs:
           trap 'kill "$server" || true' EXIT
           curl --fail --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
           curl --fail http://127.0.0.1:8000/ | grep -F 'AIpersona'
+          curl --fail --silent http://127.0.0.1:8000/launch.html -o /tmp/launch.html
+          grep -Fq "AIpersona · Launch pilot" /tmp/launch.html
           python integrations/monid/verify.py http://127.0.0.1:8000
       - name: Build and smoke-test the release image
         run: |

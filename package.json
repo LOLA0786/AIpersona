@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && npm run build:pilot",
+    "preview": "vite preview",
+    "build:pilot": "node launch/build.js",
+    "test": "node --test launch/*.test.js"
   },
   "dependencies": {
     "react": "^18.3.0",

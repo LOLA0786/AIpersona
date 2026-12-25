@@ -3,6 +3,7 @@ WORKDIR /ui
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY index.html vite.config.js ./
+COPY launch/ ./launch/
 COPY src/main.jsx src/App.jsx src/price.css ./src/
 RUN npm run build
 

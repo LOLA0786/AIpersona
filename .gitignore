@@ -1,48 +1,22 @@
-# env secrets
+# Secrets, dependencies and caches
 .env
-
-<<<<<<< HEAD
-# ---- AIpersona generated outputs (DO NOT COMMIT) ----
-results/
-vault_audit/
-*.jsonl
-=======
-# dependencies
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 node_modules/
-
-# build
 dist/
-
-# logs
-npm-debug.log*
-
-# datasets
-synthetic_population.json
-persona_scored_population.json
-
-# misc temp
->>>>>>> 896a13be1 (cleanup: remove generated datasets)
 *.log
 *.tmp
+
+# Generated data and local customer files
+results/
+vault_audit/
 vaults/
-<<<<<<< HEAD
-
-# BUT allow safe, non-PII ground truth cases for backtesting
-!vaults/ground_truth/
-!vaults/ground_truth/**
-
-# Allow production persona datasets (156K total across 3 regions)
-!vaults/production_india/
-!vaults/production_india/**
-
-!vaults/production_uae/
-!vaults/production_uae/**
-
-!vaults/production_africa/
-!vaults/production_africa/**
-=======
-node_modules/
-.env
+uploads/
+*.jsonl
 synthetic_population.json
 persona_scored_population.json
->>>>>>> 896a13be1 (cleanup: remove generated datasets)
+panel/rows.csv

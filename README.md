@@ -1,5 +1,28 @@
 # AIpersona
 
+**Does a coupon earn more than it costs?**
+
+[Launch pilot](launch/README.md) compares the same product message at full price
+and with one coupon. Use opted-in customer IDs, reserve a random full-price
+group and reconcile paid orders, returns and failed deliveries. The offline
+report shows when to keep full price, retest the coupon or hold the decision.
+
+With Node.js 22 or newer, build the standalone pilot from the repo root.
+
+```sh
+npm ci --no-audit --no-fund
+npm test
+npm run build:pilot
+```
+
+Open `dist/launch.html` locally. **Example report** uses invented fragrance orders.
+**New pilot** includes CSV templates. Your files stay in the browser.
+The [pilot guide](launch/README.md) explains the cost calculation, assignment
+and limits. The shortlist uses transparent rules and has no demonstrated advantage
+on real customer data.
+
+## Explore prices with synthetic panels
+
 **How many shoppers fall outside a fixed budget if you raise a price from ₹299 to ₹399?**
 
 AIpersona compares up to five prices on the same synthetic consumer panel.
@@ -37,7 +60,7 @@ containing the three datasets. The first build reads 100,992 JSON files.
 sh run.sh
 ```
 
-Open [the comparison](http://127.0.0.1:8000) or [interactive API docs](http://127.0.0.1:8000/docs).
+Open [the comparison](http://127.0.0.1:8000), [launch pilot](http://127.0.0.1:8000/launch.html) or [interactive API docs](http://127.0.0.1:8000/docs).
 The app runs on your machine without a model key or customer data.
 For an API-only install, see the [Python quickstart](docs/API.md#start-the-api).
 

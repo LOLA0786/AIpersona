@@ -221,6 +221,7 @@ export default function App() {
             AIpersona
           </div>
           <nav>
+            <a href="/launch.html">Launch pilot</a>
             <a href="/docs">API docs</a>
             <a href="https://github.com/LOLA0786/AIpersona">GitHub</a>
           </nav>

@@ -1,0 +1,633 @@
+diff --git a/connectors/aipersona/endpoints/markets/endpoint.test.ts b/connectors/aipersona/endpoints/markets/endpoint.test.ts
+new file mode 100644
+index 0000000..9ac9a7b
+--- /dev/null
++++ b/connectors/aipersona/endpoints/markets/endpoint.test.ts
+@@ -0,0 +1,40 @@
++import { assertEquals, assertRejects } from "@std/assert";
++import { fromFileUrl } from "@std/path";
++import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
++
++const id = "aipersona#v2/markets";
++
++Deno.test("aipersona markets: country counts and currencies pass through with no charge", async () => {
++    const unit = await testSealedUnit(id);
++    assertEquals(
++        unit.doc.request.url,
++        "https://aipersona-api.onrender.com/v2/markets",
++    );
++    const fixture = await loadFixture(
++        fromFileUrl(new URL("../../fixtures/markets.json", import.meta.url)),
++    );
++    const run = await runEndpoint({ unit, input: {}, mode: "replay", fixture });
++    assertEquals(run.httpStatus, 200);
++    assertEquals(run.output, fixture.calls[0].res.body);
++    assertEquals(run.usage, { credits: {}, evidence: {} });
++    await assertRejects(
++        () =>
++            runEndpoint({
++                unit,
++                input: { queryParams: { market: "india" } },
++                mode: "replay",
++            }),
++        Error,
++        "INVALID_INPUT",
++    );
++});
++
++Deno.test({
++    name: "aipersona markets: live public catalog",
++    ignore: Deno.env.get("AIPERSONA_LIVE") !== "1",
++    fn: async () => {
++        const unit = await testSealedUnit(id);
++        const run = await runEndpoint({ unit, input: {}, mode: "live" });
++        assertEquals(run.httpStatus, 200);
++    },
++});
+diff --git a/connectors/aipersona/endpoints/markets/endpoint.ts b/connectors/aipersona/endpoints/markets/endpoint.ts
+new file mode 100644
+index 0000000..8ecdb0c
+--- /dev/null
++++ b/connectors/aipersona/endpoints/markets/endpoint.ts
+@@ -0,0 +1,35 @@
++import { defineEndpoint } from "@shared/core";
++import { z } from "zod";
++import {
++    panelFields,
++    zCategory,
++    zCurrency,
++    zMarket,
++} from "../../schema/common.ts";
++
++export default defineEndpoint({
++    meta: {
++        displayName: "AIpersona Markets",
++        summary:
++            "List synthetic panel sizes, currencies and supported categories.",
++        description:
++            "Look up a country panel and its local currency before calling aipersona#v2/price-test. Returns the loaded profile count per market and the categories shared by all markets.",
++        docsUrl:
++            "https://aipersona-api.onrender.com/docs#/default/markets_v2_markets_get",
++        categories: ["consumer-research"],
++    },
++    request: { method: "GET", path: "/v2/markets" },
++    output: {
++        schema: z.object({
++            ...panelFields,
++            categories: z.array(zCategory).min(1),
++            markets: z.array(
++                z.object({
++                    market: zMarket,
++                    currency: zCurrency,
++                    panel_size: z.int().positive(),
++                }),
++            ).min(1),
++        }),
++    },
++});
+diff --git a/connectors/aipersona/endpoints/price-test/endpoint.test.ts b/connectors/aipersona/endpoints/price-test/endpoint.test.ts
+new file mode 100644
+index 0000000..5163abe
+--- /dev/null
++++ b/connectors/aipersona/endpoints/price-test/endpoint.test.ts
+@@ -0,0 +1,133 @@
++import { assertEquals, assertRejects } from "@std/assert";
++import { fromFileUrl } from "@std/path";
++import { directTransport, Engine } from "@monid/connector-engine";
++import {
++    estimateEndpoint,
++    loadFixture,
++    runEndpoint,
++    testSealedUnit,
++} from "@shared/testing";
++
++const id = "aipersona#v2/price-test";
++const dir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
++const body = {
++    market: "india",
++    currency: "INR",
++    category: "food",
++    prices_minor: [29900, 34900, 39900],
++};
++const free = { credits: {}, evidence: {} };
++
++Deno.test("aipersona price test: three prices, same panel, default thresholds, free", async () => {
++    const unit = await testSealedUnit(id);
++    const fixture = await loadFixture(dir + "prices.json");
++    assertEquals(await estimateEndpoint(unit, { body }), free);
++    const run = await runEndpoint({
++        unit,
++        input: { body },
++        mode: "replay",
++        fixture,
++    });
++    assertEquals(run.httpStatus, 200);
++    assertEquals(run.output, fixture.calls[0].res.body);
++    assertEquals(run.usage, free);
++});
++
++Deno.test("aipersona price test: sends the exact body and no fallback credential", async () => {
++    const unit = await testSealedUnit(id);
++    const fixture = await loadFixture(dir + "prices.json");
++    const engine = new Engine({
++        transport: directTransport({
++            params: () => Promise.resolve({ apiKey: "unused" }),
++            fetch: (url, init) => {
++                assertEquals(
++                    String(url),
++                    "https://aipersona-api.onrender.com/v2/price-test",
++                );
++                assertEquals(init?.method, "POST");
++                assertEquals(init?.headers, {
++                    "content-type": "application/json",
++                });
++                assertEquals(
++                    JSON.parse(String(init?.body)),
++                    fixture.calls[0].req.body,
++                );
++                return Promise.resolve(
++                    Response.json(fixture.calls[0].res.body),
++                );
++            },
++        }),
++    });
++    const loaded = await engine.load(unit);
++    assertEquals((await loaded.run({ body })).httpStatus, 200);
++});
++
++Deno.test("aipersona price test: cross-field validation stays a free provider error", async () => {
++    const unit = await testSealedUnit(id);
++    const fixture = await loadFixture(dir + "currency.json");
++    const run = await runEndpoint({
++        unit,
++        mode: "replay",
++        fixture,
++        input: { body: { ...body, currency: "AED", prices_minor: [29900] } },
++    });
++    assertEquals(run.httpStatus, 422);
++    assertEquals(run.isProviderError, true);
++    assertEquals(run.output, fixture.calls[0].res.body);
++    assertEquals(run.usage, free);
++});
++
++Deno.test("aipersona price test: malformed prices, unsupported fields and labels never reach the provider", async () => {
++    const unit = await testSealedUnit(id);
++    const cases: Record<string, string | number | number[]>[] = [
++        { prices_minor: [] },
++        { prices_minor: [0] },
++        { prices_minor: [1.5] },
++        { prices_minor: [1, 2, 3, 4, 5, 6] },
++        { budget_bps: 0 },
++        { min_interest: 101 },
++        { category: "other" },
++        { market: "africa" },
++        { currency: "USD" },
++        { customer_id: "extra" },
++    ];
++    for (const invalid of cases) {
++        await assertRejects(
++            () =>
++                runEndpoint({
++                    unit,
++                    input: { body: { ...body, ...invalid } },
++                    mode: "replay",
++                }),
++            Error,
++            "INVALID_INPUT",
++        );
++    }
++});
++
++Deno.test("aipersona price test: reject seeded predictions in place of panel counts", async () => {
++    const unit = await testSealedUnit(id);
++    const fixture = await loadFixture(dir + "prices.json");
++    fixture.calls[0].res.body = {
++        engine: "aipersona-mini-v0.1",
++        adoption_probability: 0.5,
++    };
++    await assertRejects(
++        () => runEndpoint({ unit, mode: "replay", fixture, input: { body } }),
++        Error,
++        "CONTRACT_VIOLATION",
++    );
++});
++
++Deno.test({
++    name: "aipersona price test: live v2 comparison",
++    ignore: Deno.env.get("AIPERSONA_LIVE") !== "1",
++    fn: async () => {
++        const unit = await testSealedUnit(id);
++        const run = await runEndpoint({ unit, mode: "live", input: { body } });
++        assertEquals(run.httpStatus, 200);
++        assertEquals(run.usage, free);
++        const fixture = await loadFixture(dir + "prices.json");
++        assertEquals(run.output, fixture.calls[0].res.body);
++    },
++});
+diff --git a/connectors/aipersona/endpoints/price-test/endpoint.ts b/connectors/aipersona/endpoints/price-test/endpoint.ts
+new file mode 100644
+index 0000000..6ba7fc9
+--- /dev/null
++++ b/connectors/aipersona/endpoints/price-test/endpoint.ts
+@@ -0,0 +1,44 @@
++import { defineEndpoint } from "@shared/core";
++import { z } from "zod";
++import {
++    panelFields,
++    zCategory,
++    zCurrency,
++    zMarket,
++} from "../../schema/common.ts";
++import { zPrice, zPriceTest } from "./schema/inputs.ts";
++
++export default defineEndpoint({
++    meta: {
++        displayName: "AIpersona Price Test",
++        summary:
++            "Count how many synthetic shoppers fit each of up to five prices.",
++        description:
++            "Compare candidate prices on one fixed panel. Filter by category interest, then count profiles whose specified share of monthly income covers each price. Results are sorted by price and show how many profiles drop out versus the cheapest option. Use aipersona#v2/markets for currencies and panel sizes. The tool measures affordability under assumptions and does not predict adoption.",
++        notes: [
++            "Duplicate prices and a currency that does not match the market return HTTP 422. No currency conversion is applied.",
++        ],
++        docsUrl:
++            "https://aipersona-api.onrender.com/docs#/default/price_test_v2_price_test_post",
++        categories: ["consumer-research"],
++    },
++    request: { method: "POST", path: "/v2/price-test" },
++    input: { schema: { body: zPriceTest } },
++    output: {
++        schema: z.object({
++            ...panelFields,
++            market: zMarket,
++            currency: zCurrency,
++            category: zCategory,
++            budget_bps: z.int().min(1).max(10000),
++            min_interest: z.int().min(0).max(100),
++            panel_size: z.int().positive(),
++            interested: z.int().nonnegative(),
++            results: z.array(z.object({
++                price_minor: zPrice,
++                in_budget: z.int().nonnegative(),
++                lost_vs_lowest: z.int().nonnegative(),
++            })).min(1).max(5),
++        }),
++    },
++});
+diff --git a/connectors/aipersona/endpoints/price-test/schema/inputs.ts b/connectors/aipersona/endpoints/price-test/schema/inputs.ts
+new file mode 100644
+index 0000000..22d8240
+--- /dev/null
++++ b/connectors/aipersona/endpoints/price-test/schema/inputs.ts
+@@ -0,0 +1,22 @@
++import { z } from "zod";
++import { zCategory, zCurrency, zMarket } from "../../../schema/common.ts";
++
++export const zPrice = z.int().min(1).max(1_000_000_000);
++export const zPriceTest = z.strictObject({
++    market: zMarket.describe("Country panel from aipersona#v2/markets."),
++    currency: zCurrency.describe(
++        "Local currency listed for the chosen market.",
++    ),
++    category: zCategory.describe(
++        "Synthetic interest score to use for the screen.",
++    ),
++    prices_minor: z.array(zPrice).min(1).max(5).describe(
++        "One to five distinct prices in hundredths of the local unit. For ₹299 use 29900.",
++    ),
++    budget_bps: z.int().min(1).max(10000).describe(
++        "Share of monthly income available for one purchase, in basis points. 100 means 1%.",
++    ).default(100),
++    min_interest: z.int().min(0).max(100).describe(
++        "Minimum category interest score (inclusive). Set to zero to include everyone.",
++    ).default(60),
++});
+diff --git a/connectors/aipersona/fixtures/currency.json b/connectors/aipersona/fixtures/currency.json
+new file mode 100644
+index 0000000..662b0f6
+--- /dev/null
++++ b/connectors/aipersona/fixtures/currency.json
+@@ -0,0 +1,36 @@
++{
++    "name": "currency",
++    "description": "Recorded from the local AIpersona v2 build. Market and currency mismatch, HTTP 422.",
++    "calls": [
++        {
++            "req": {
++                "method": "POST",
++                "url": "{{request.url}}",
++                "body": {
++                    "market": "india",
++                    "currency": "AED",
++                    "category": "food",
++                    "prices_minor": [
++                        29900
++                    ],
++                    "budget_bps": 100,
++                    "min_interest": 60
++                }
++            },
++            "res": {
++                "status": 422,
++                "body": {
++                    "detail": [
++                        {
++                            "type": "value_error",
++                            "loc": [
++                                "body"
++                            ],
++                            "msg": "Value error, Use INR for india"
++                        }
++                    ]
++                }
++            }
++        }
++    ]
++}
+diff --git a/connectors/aipersona/fixtures/markets.json b/connectors/aipersona/fixtures/markets.json
+new file mode 100644
+index 0000000..76bf071
+--- /dev/null
++++ b/connectors/aipersona/fixtures/markets.json
+@@ -0,0 +1,61 @@
++{
++    "name": "markets",
++    "description": "Recorded from the local AIpersona v2 build. Country panels in their native currencies.",
++    "calls": [
++        {
++            "req": {
++                "method": "GET",
++                "url": "{{request.url}}"
++            },
++            "res": {
++                "status": 200,
++                "body": {
++                    "engine": "aipersona-budget-v2",
++                    "scope": "Synthetic profiles. Counts measure budget fit under your assumptions, not purchases.",
++                    "categories": [
++                        "food",
++                        "beauty",
++                        "electronics",
++                        "fashion",
++                        "health",
++                        "fintech",
++                        "education",
++                        "entertainment"
++                    ],
++                    "markets": [
++                        {
++                            "market": "india",
++                            "currency": "INR",
++                            "panel_size": 1000
++                        },
++                        {
++                            "market": "uae",
++                            "currency": "AED",
++                            "panel_size": 50000
++                        },
++                        {
++                            "market": "nigeria",
++                            "currency": "NGN",
++                            "panel_size": 16899
++                        },
++                        {
++                            "market": "kenya",
++                            "currency": "KES",
++                            "panel_size": 9153
++                        },
++                        {
++                            "market": "south-africa",
++                            "currency": "ZAR",
++                            "panel_size": 12674
++                        },
++                        {
++                            "market": "egypt",
++                            "currency": "EGP",
++                            "panel_size": 11266
++                        }
++                    ]
++                }
++            }
++        }
++    ]
++}
+diff --git a/connectors/aipersona/fixtures/prices.json b/connectors/aipersona/fixtures/prices.json
+new file mode 100644
+index 0000000..5cb472f
+--- /dev/null
++++ b/connectors/aipersona/fixtures/prices.json
+@@ -0,0 +1,55 @@
++{
++    "name": "prices",
++    "description": "Recorded from the local AIpersona v2 build. Fixed India panel at three prices with default thresholds.",
++    "calls": [
++        {
++            "req": {
++                "method": "POST",
++                "url": "{{request.url}}",
++                "body": {
++                    "market": "india",
++                    "currency": "INR",
++                    "category": "food",
++                    "prices_minor": [
++                        29900,
++                        34900,
++                        39900
++                    ],
++                    "budget_bps": 100,
++                    "min_interest": 60
++                }
++            },
++            "res": {
++                "status": 200,
++                "body": {
++                    "engine": "aipersona-budget-v2",
++                    "scope": "Synthetic profiles. Counts measure budget fit under your assumptions, not purchases.",
++                    "market": "india",
++                    "currency": "INR",
++                    "category": "food",
++                    "budget_bps": 100,
++                    "min_interest": 60,
++                    "panel_size": 1000,
++                    "interested": 428,
++                    "results": [
++                        {
++                            "price_minor": 29900,
++                            "in_budget": 310,
++                            "lost_vs_lowest": 0
++                        },
++                        {
++                            "price_minor": 34900,
++                            "in_budget": 279,
++                            "lost_vs_lowest": 31
++                        },
++                        {
++                            "price_minor": 39900,
++                            "in_budget": 260,
++                            "lost_vs_lowest": 50
++                        }
++                    ]
++                }
++            }
++        }
++    ]
++}
+diff --git a/connectors/aipersona/provider.ts b/connectors/aipersona/provider.ts
+new file mode 100644
+index 0000000..de13533
+--- /dev/null
++++ b/connectors/aipersona/provider.ts
+@@ -0,0 +1,26 @@
++import { defineProvider, UsageModelKind } from "@shared/core";
++import { z } from "zod";
++
++export default defineProvider({
++    name: "aipersona",
++    meta: {
++        displayName: "AIpersona",
++        summary:
++            "Compare prices against the budgets of synthetic consumer panels.",
++        homepageUrl: "https://github.com/LOLA0786/AIpersona",
++        docsUrl: "https://aipersona-api.onrender.com/docs",
++        categories: ["consumer-research"],
++        notes: [
++            "Synthetic profiles use generated income and interest scores. These counts cannot estimate sales, willingness to pay or individual eligibility.",
++        ],
++    },
++    request: { baseUrl: "https://aipersona-api.onrender.com" },
++    // Public API. Monid requires an inject hook. Its resolver can supply
++    // a fallback apiKey for an empty shape. Never forward that value.
++    auth: {
++        credentials: z.looseObject({}),
++        inject: ({ data }) => data.request,
++    },
++    usage: { model: { kind: UsageModelKind.FREE } },
++    timeouts: { requestMs: 60_000, runMs: 65_000 },
++});
+diff --git a/connectors/aipersona/schema/common.ts b/connectors/aipersona/schema/common.ts
+new file mode 100644
+index 0000000..97f6528
+--- /dev/null
++++ b/connectors/aipersona/schema/common.ts
+@@ -0,0 +1,25 @@
++import { z } from "zod";
++
++export const zMarket = z.enum([
++    "india",
++    "uae",
++    "nigeria",
++    "kenya",
++    "south-africa",
++    "egypt",
++]);
++export const zCurrency = z.enum(["INR", "AED", "NGN", "KES", "ZAR", "EGP"]);
++export const zCategory = z.enum([
++    "food",
++    "beauty",
++    "electronics",
++    "fashion",
++    "health",
++    "fintech",
++    "education",
++    "entertainment",
++]);
++export const panelFields = {
++    engine: z.literal("aipersona-budget-v2"),
++    scope: z.string().min(1),
++};
+diff --git a/connectors/categories.ts b/connectors/categories.ts
+index f5f8be9..f9852c6 100644
+--- a/connectors/categories.ts
++++ b/connectors/categories.ts
+@@ -28,6 +28,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
+         displayName: "News Search",
+         description: "Search and monitor news coverage.",
+     },
++    {
++        id: "consumer-research",
++        displayName: "Consumer Research",
++        description:
++            "Explore product and pricing assumptions with consumer panels.",
++    },
+     {
+         id: "company-enrichment",
+         displayName: "Company Enrichment",
+diff --git a/connectors/ids.lock.json b/connectors/ids.lock.json
+index b6e33d2..859a652 100644
+--- a/connectors/ids.lock.json
++++ b/connectors/ids.lock.json
+@@ -36,6 +36,8 @@
+         "ahrefs#site-explorer/top-pages",
+         "ahrefs#site-explorer/total-search-volume-history",
+         "ahrefs#site-explorer/url-rating-history",
++        "aipersona#v2/markets",
++        "aipersona#v2/price-test",
+         "akta#v1/company/employee-reviews",
+         "akta#v1/company/enrichment",
+         "akta#v1/company/product-reviews",
+diff --git a/openspec/changes/add-connector-aipersona/proposal.md b/openspec/changes/add-connector-aipersona/proposal.md
+new file mode 100644
+index 0000000..65cf0b1
+--- /dev/null
++++ b/openspec/changes/add-connector-aipersona/proposal.md
+@@ -0,0 +1,9 @@
++# Add AIpersona
++
++A pricing agent can check a set of prices against the same synthetic panel
++before designing a customer experiment. The caller chooses a budget share and
++category interest threshold. The service counts matching profiles at each price.
++
++Add the consumer-research category, a public provider and two synchronous v2
++endpoints. Both are free in this version. No core changes are needed. The older
++seeded v1 prediction service is excluded.
+diff --git a/openspec/changes/add-connector-aipersona/specs/aipersona-connector/spec.md b/openspec/changes/add-connector-aipersona/specs/aipersona-connector/spec.md
+new file mode 100644
+index 0000000..0de76b0
+--- /dev/null
++++ b/openspec/changes/add-connector-aipersona/specs/aipersona-connector/spec.md
+@@ -0,0 +1,33 @@
++# AIpersona connector
++
++## ADDED Requirements
++
++### Requirement: discover country panels
++
++The connector SHALL return the currencies, categories and counts served by
++GET /v2/markets without sending credentials.
++
++#### Scenario: country selection
++
++- WHEN a caller submits an empty input
++- THEN each market has a local currency and a positive panel size.
++
++### Requirement: compare candidate prices
++
++The connector SHALL send one to five positive integer minor-unit prices to
++POST /v2/price-test, reject unknown fields and validate the returned v2 counts.
++
++#### Scenario: unchanged assumptions
++
++- WHEN a caller omits the thresholds
++- THEN the request uses 100 basis points and a category interest score of 60.
++
++#### Scenario: currency mismatch
++
++- WHEN the vendor rejects a mismatched currency
++- THEN the 422 is a provider error with zero usage.
++
++#### Scenario: outdated response
++
++- WHEN a successful response contains a seeded v1 prediction
++- THEN output validation fails before the response reaches the user.
+diff --git a/openspec/changes/add-connector-aipersona/tasks.md b/openspec/changes/add-connector-aipersona/tasks.md
+new file mode 100644
+index 0000000..4a23e47
+--- /dev/null
++++ b/openspec/changes/add-connector-aipersona/tasks.md
+@@ -0,0 +1,6 @@
++# AIpersona
++
++- [x] Add the provider, category, schemas, two endpoints and locked IDs.
++- [x] Record local v2 fixtures and exercise the compiled units in replay.
++- [x] Verify the wire body, absence of credentials, zero usage and error handling.
++- [ ] Verify both public routes against the deployed v2 build and refresh recordings before submission.
